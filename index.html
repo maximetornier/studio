@@ -1352,6 +1352,7 @@ addEventListener('resize',()=>drawAllHandles());
 const Sh=(pc,u,v,kind,o)=>Object.assign({t:'shape',pc,u,v,kind,o:1,r:0,clip:1,w:400,h:30,gp:0,n:1,cols:['#ffffff']},o||{});
 const T=(pc,u,v,txt,f,sz,c,o)=>Object.assign({t:'text',pc,u,v,txt,f,sz,c,o:1,r:0,ls:1,sw:0,sc:'#000000',it:0,clip:1},o||{});
 const KITS=[
+ {n:'Blank',d:'All white, start fresh',tpl:{},s:{},L:[]},
  {n:'FULU',d:'Tricolour stripes, navy side panels',tpl:{sleeve:'raglan',jSide:1},
   s:{jbody:{c:'#f4f4f2',p:'mesh',pc:'#e3e3df',s:8,a:0},jside:{c:'#14213d',p:'mesh',pc:'#1f2c4d',s:6,a:0},jpocket:{c:'#f4f4f2',p:'mesh',pc:'#e3e3df',s:8,a:0},jsleeve:{c:'#14213d'},jcuff:{c:'#e63027'},jcollar:{c:'#14213d'},jhem:{c:'#14213d'},bfront:{c:'#14213d'},bstrap:{c:'#e63027'},bside:{c:'#14213d',p:'hex',pc:'#1f3363',s:10,a:0},bupper:{c:'#1b2a4a',p:'mesh',pc:'#14213d',s:6},bback:{c:'#14213d'},bgrip:{c:'#f4f4f2'}},
   L:[Sh('front',0,36,'stripes',{cols:['#1f6feb','#ffffff','#e63027'],n:3,w:520,h:22,gp:0,r:-16}),Sh('back',0,30,'stripes',{cols:['#1f6feb','#ffffff','#e63027'],n:3,w:520,h:22,gp:0,r:-16}),T('front',0,47,'FULU','Montserrat',22,'#14213d',{ls:6}),Sh('legL',0,14,'band',{cols:['#e63027'],w:260,h:14,r:0}),Sh('legR',0,14,'band',{cols:['#e63027'],w:260,h:14,r:0})]},
@@ -1382,7 +1383,6 @@ const KITS=[
  {n:'Voltage',d:'Hexagon mesh, neon chevrons',tpl:{sleeve:'raglan',jSide:1},
   s:{jbody:{c:'#101214',p:'hex',pc:'#1d2226',s:10,a:0},jpocket:{c:'#101214',p:'hex',pc:'#1d2226',s:10,a:0},jside:{c:'#d4ff3a',p:'pixel',pc:'#101214',s:8,a:90},jsleeve:{c:'#101214',p:'gfade',pc:'#2a3036',s:8,a:90},jcuff:{c:'#d4ff3a'},jcollar:{c:'#101214'},jhem:{c:'#d4ff3a'},bfront:{c:'#101214'},bstrap:{c:'#d4ff3a'},bside:{c:'#101214',p:'pixel',pc:'#d4ff3a',s:6,a:90},bupper:{c:'#1a1d20',p:'mesh',pc:'#101214',s:6},bback:{c:'#101214'},bgrip:{c:'#d4ff3a'}},
   L:[Sh('front',0,36,'chevron',{cols:['#d4ff3a','#9ad400'],n:2,w:300,h:18,gp:10,r:0}),Sh('back',0,36,'chevron',{cols:['#d4ff3a','#9ad400'],n:2,w:300,h:18,gp:10,r:0}),T('front',0,48,'VOLTAGE','Bebas Neue',24,'#d4ff3a',{ls:6})]},
- {n:'Blank',d:'All white, start fresh',tpl:{},s:{},L:[]}
 ];
 const gOf=pc=>G.j.pieces.includes(pc)?'j':'b';
 const fromKit=L=>{const g=gOf(L.pc),[x,y]=toD(G[g],L.pc,L.u,L.v);const o={...L,g,x:Math.round(x),y:Math.round(y),id:uid()};if(L.cols)o.cols=[...L.cols];delete o.u;delete o.v;return o};
