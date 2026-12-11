@@ -1404,7 +1404,8 @@ new ResizeObserver(()=>requestRender()).observe(document.querySelector('#views')
 
 /* ---------- zoom & pan ---------- */
 const ZM={},ZP={};
-const zS=k=>ZM[k]||(ZM[k]={z:1,x:0,y:0});
+// front and back of the same garment share one zoom and position, so flipping sides keeps the garment in place
+const zKey=k=>/^[jb][01]$/.test(k)?k[0]:k,zS=k=>{const q=zKey(k);return ZM[q]||(ZM[q]={z:1,x:0,y:0})};
 // zoom from 30% to 1200%; the garment may slide mostly off screen (a strip stays visible) so it can be moved clear of an open editor
 const ZMIN=.3;function zClamp(s){s.z=Math.max(ZMIN,Math.min(12,s.z));if(Math.abs(s.z-1)<.02&&Math.hypot(s.x,s.y)<.02){s.z=1;s.x=s.y=0;return}const m=s.z*.85+.6;s.x=Math.max(-m,Math.min(m,s.x));s.y=Math.max(-m,Math.min(m,s.y))}
 const figOf=el=>el.closest('figure');
@@ -1428,7 +1429,7 @@ const pan2D=el=>!matchMedia('(pointer:coarse)').matches;
 function panEl(el,dx,dy){
   if(el.tagName==='CANVAS'){const k=el.dataset.vw;if(k==='3d'||k==='fp')return;const s=zS(k);if(s.z===1&&!S.solo&&!s.x&&!s.y&&!pan2D(el))return;const r=el.getBoundingClientRect();s.x+=dx*2/r.width;s.y-=dy*2/r.height;zClamp(s);requestRender();return}
   let z=ZP[el.dataset.zk];const svg=el.querySelector(':scope>svg');if(!svg)return;if(!z){if(S.view!=='pc'&&!pan2D(el))return;z=svgVB(el).z;ZP[el.dataset.zk]=z}const m=svg.getScreenCTM();z.cx-=dx/m.a;z.cy-=dy/m.d;applyVB(el)}
-function resetZoom(el){if(el.tagName==='CANVAS'){const k=el.dataset.vw;if(k==='3d')V3.zoom=1;else if(k==='fp'){FV.z=1;FV.dy=FV.dt=0}else delete ZM[k];requestRender()}else{delete ZP[el.dataset.zk];applyVB(el)}updZ(el)}
+function resetZoom(el){if(el.tagName==='CANVAS'){const k=el.dataset.vw;if(k==='3d')V3.zoom=1;else if(k==='fp'){FV.z=1;FV.dy=FV.dt=0}else delete ZM[zKey(k)];requestRender()}else{delete ZP[el.dataset.zk];applyVB(el)}updZ(el)}
 // pointer navigation: pinch to zoom, drag to pan (or orbit), tap to pick; o.grab may claim the pointer (layer drags)
 function bindNav(el,o){
   const pts=new Map();let st=null,lt=null;
