@@ -800,8 +800,10 @@ body{background:var(--mat)}
 .cvs.cardoff .stage{padding-right:0!important}
 .cvs .views,.cvs .views.big{max-width:none}
 .cvs .vw.solo canvas{height:100vh!important;min-height:0}
-.cvs .vw.solo .v3b{top:58px!important}
-@media(max-width:1279px){.cvs .vw.solo .v3b{top:100px!important}}
+.cvs.vfull .vw .v3b{top:58px!important}.cvs.vfull .vw figcaption{display:none!important}
+@media(max-width:1279px){.cvs.vfull .vw .v3b{top:100px!important}}
+.cvs:not(.vfull) .stage{padding-top:70px!important}@media(max-width:1279px){.cvs:not(.vfull) .stage{padding-top:104px!important}}
+.cvs.vfull .vw canvas[data-vw="3d"]{height:100vh!important}.cvs.vfull.dockb .vw canvas[data-vw="3d"]{height:calc(100vh - var(--dh,40vh))!important}
 .cvs #seg{left:calc((100% - 360px) / 2)!important}.cvs.cardoff #seg,.cvs.dockb #seg{left:50%!important}
 .cvs aside,.cvs #pop{top:56px!important;right:0!important;bottom:0!important;left:auto!important;width:360px!important;height:auto!important;border-radius:16px 0 0 0!important;box-shadow:none!important;border:0!important;border-left:1px solid var(--line)!important;border-top:1px solid var(--line)!important;animation:none!important;background:var(--bg)!important}
 .cvs aside{padding-top:0}
@@ -1301,7 +1303,7 @@ void main(){
 function renderGL(w,h,cam,gks,mode,tex){
   const gl=R.gl;if(!gl)return null;if(R.c.width!==w||R.c.height!==h){R.c.width=w;R.c.height=h}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const f=1/Math.tan(cam.fov/2),nr=cam.dist*.2,fr=cam.dist*3,P0=new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),zm=cam.zm,P=zm&&zm.z!==1?m4(new Float32Array([zm.z,0,0,0,0,zm.z,0,0,0,0,1,0,zm.x,zm.y,0,1]),P0):P0;
+  const f=1/Math.tan(cam.fov/2),nr=cam.dist*.2,fr=cam.dist*3,P0=new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),zm=cam.zm,P=zm&&(zm.z!==1||zm.x||zm.y)?m4(new Float32Array([zm.z,0,0,0,0,zm.z,0,0,0,0,1,0,zm.x,zm.y,0,1]),P0):P0;
   const MV=m4(mT(0,0,-cam.dist),m4(mRx(cam.tilt),m4(mRy(cam.yaw),mT(-cam.t[0],-cam.t[1],-cam.t[2]))));
   gl.uniformMatrix4fv(R.loc.uMV,false,MV);gl.uniformMatrix4fv(R.loc.uP,false,P);gl.uniform1f(R.loc.uMode,mode?1:0);
   gl.uniform3f(R.loc.uSel,...selRGB());
@@ -1349,7 +1351,7 @@ const allPieces=()=>['j','b'].flatMap(gk=>G[gk].pieces.map(pc=>[gk,pc]));
 function openFocus(gk,pc){if(S.view!=='pc')S.prevView=S.view;S.view='pc';S.solo=null;S.fp={gk,pc};S.lp=gk+':'+pc;delete ZP.fp;FV.dy=FV.dt=0;FV.z=1;V3.spin=0;renderViews();rI();window.scrollTo({top:0})}
 function closeFocus(){S.view=S.prevView&&S.prevView!=='pc'?S.prevView:'all';renderViews()}
 function renderViews(){
-  {const cur=S.view==='all'&&S.solo?S.solo[0]:S.view;document.body.classList.toggle('vpat',S.view==='pat');document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur))}document.body.classList.toggle('drawing',!!S.draw);if(S.draw)$('#dbc').style.background=col(S.draw.c);
+  {const cur=S.view==='all'&&S.solo?S.solo[0]:S.view;document.body.classList.toggle('vpat',S.view==='pat');document.body.classList.toggle('vfull',(S.view==='all'&&!!S.solo)||S.view==='3d');document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur))}document.body.classList.toggle('drawing',!!S.draw);if(S.draw)$('#dbc').style.background=col(S.draw.c);
   if(S.view==='pc'&&!S.fp){const[g,p]=S.lp.split(':');S.fp={gk:g,pc:p}}
   const tch='Pinch or Ctrl + scroll to zoom, or use + and −.';
   $('#hint').textContent=S.draw?'Drawing: drag on any garment, the 3D view or a flat piece. Strokes carry over seams onto the next piece. Pinch or scroll to zoom. Press Done or Esc to finish.':S.view==='3d'?'Drag to turn, scroll to zoom. Click a panel to edit it, double-click to open its piece page. Drag selected text or logos to move them.':S.view==='pat'?`These are the cut pattern pieces as printed. Click panels to edit, drag text and logos to place them, double-click a piece to open it on its own page. ${tch} Drag to pan when zoomed.`:S.view==='pc'?'One cut piece on its own page. Scroll or pinch to zoom, drag to pan, click a panel to style it. "Isolate panel" frames just the selected panel. Turn the 3D preview by dragging; click a grey piece to jump to it. Esc goes back.':S.solo?'Scroll or pinch to zoom, drag to pan. Click a panel to style it, double-click to open its piece page. Esc returns to all views.':`Click any panel to style it, double-click to open its piece on its own page. Drag text and logos to move them; use the red handles to rotate, resize or steer patterns. ${tch}`;
@@ -1387,9 +1389,13 @@ function focusCam(c){const{gk,pc}=S.fp,m=G[gk].mesh,pi=pieceInfo(gk,pc),yaw=pi.y
   for(const i of pi.idx){const px=m.P[3*i]-pi.c[0],pz=m.P[3*i+2]-pi.c[2],py=m.P[3*i+1]-pi.c[1],xr=cy*px+sy*pz;if(xr<x0)x0=xr;if(xr>x1)x1=xr;if(py<y0)y0=py;if(py>y1)y1=py}
   const mx=(x0+x1)/2,my=(y0+y1)/2,ar=c.width/c.height,fov=.4,hh=Math.max(10,Math.max(y1-y0,(x1-x0)/ar)/2*1.5);
   return{yaw,tilt:Math.max(-.6,Math.min(.8,FV.dt+(pc==='collar'?.3:0))),fov,t:[pi.c[0]+cy*mx,pi.c[1]+my,pi.c[2]+sy*mx],dist:hh/Math.tan(fov/2)/FV.z+8,foc:{gk,r:pi.r}}}
-function camFor(c){const k=c.dataset.vw;if(k==='3d'){const gks=V3.show==='kit'?['j','b']:[V3.show],cm=fitCam(gks,V3.yaw,c.width/c.height,.5,1.12);cm.tilt=V3.tilt;cm.dist=(cm.dist-14)/V3.zoom+14;return{cam:cm,gks}}
-  if(k==='fp')return{cam:focusCam(c),gks:[S.fp.gk]};
-  const v=VW[k],cm=fitCam([v.gk],v.yaw,c.width/c.height,.16,1.06);cm.zm=zS(k);return{cam:cm,gks:[v.gk]}}
+// canvas-first layout: the canvas runs under the floating top menu, so frame the garment in the free area below it
+function camInset(c,zm){if(!c.getBoundingClientRect||!c.isConnected||!document.body.classList.contains('cvs'))return zm;const r=c.getBoundingClientRect();if(!r.height)return zm;const narrow=innerWidth<1280,solo=(!!S.solo&&c.dataset.vw===S.solo)||c.dataset.vw==='3d',
+  top=(narrow?96:60)+(solo?44:0)-r.top,t=Math.max(0,top)/r.height,bf=Math.max(0,16-(innerHeight-r.bottom))/r.height;if(t<=0&&bf<=0)return zm;
+  const b=1-t-bf,oy=bf-t,u=zm||{z:1,x:0,y:0};return{z:u.z*b,x:u.x*b,y:u.y*b+oy}}
+function camFor(c){const k=c.dataset.vw;if(k==='3d'){const gks=V3.show==='kit'?['j','b']:[V3.show],cm=fitCam(gks,V3.yaw,c.width/c.height,.5,1.12);cm.tilt=V3.tilt;cm.dist=(cm.dist-14)/V3.zoom+14;cm.zm=camInset(c,null);return{cam:cm,gks}}
+  if(k==='fp'){const cm=focusCam(c);cm.zm=camInset(c,null);return{cam:cm,gks:[S.fp.gk]}}
+  const v=VW[k],cm=fitCam([v.gk],v.yaw,c.width/c.height,.16,1.06);cm.zm=camInset(c,zS(k));return{cam:cm,gks:[v.gk]}}
 function renderVisible(){
   if(!R.gl)return;
   document.querySelectorAll('#views canvas[data-vw]').forEach(c=>{if(!sizeCanvas(c))return;const{cam,gks}=camFor(c);const src=renderGL(c.width,c.height,cam,gks,0);const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(src,0,0);if(c.parentNode)drawHandles(c.parentNode)});
@@ -1593,7 +1599,7 @@ function surfAt(gk,pc,X,Y){const g=G[gk],m=g.mesh,f=g.fr[pc],u=(f.ox+X*g.sc)/ATL
     const fi=g.pieces.indexOf(pc);// make sure the triangle belongs to this piece (atlas frames do not overlap, so UV is enough)
     const q=[0,0,0],n=[0,0,0];for(let k=0;k<3;k++){q[k]=P[a*3+k]*l0+P[b*3+k]*l1+P[cc*3+k]*l2;n[k]=Nn[a*3+k]*l0+Nn[b*3+k]*l1+Nn[cc*3+k]*l2}return{q,n}}
   return null}
-function camMats(cam,w,h){const f=1/Math.tan(cam.fov/2),nr=cam.dist*.2,fr=cam.dist*3,P0=new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),zm=cam.zm,P=zm&&zm.z!==1?m4(new Float32Array([zm.z,0,0,0,0,zm.z,0,0,0,0,1,0,zm.x,zm.y,0,1]),P0):P0;
+function camMats(cam,w,h){const f=1/Math.tan(cam.fov/2),nr=cam.dist*.2,fr=cam.dist*3,P0=new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0]),zm=cam.zm,P=zm&&(zm.z!==1||zm.x||zm.y)?m4(new Float32Array([zm.z,0,0,0,0,zm.z,0,0,0,0,1,0,zm.x,zm.y,0,1]),P0):P0;
   return{P,MV:m4(mT(0,0,-cam.dist),m4(mRx(cam.tilt),m4(mRy(cam.yaw),mT(-cam.t[0],-cam.t[1],-cam.t[2]))))}}
 const mulV=(M,v)=>[0,1,2,3].map(r=>M[r]*v[0]+M[4+r]*v[1]+M[8+r]*v[2]+M[12+r]*v[3]);
 // matrix mapping piece coords -> client px for a canvas view, linearised around (X,Y); null when hidden or off the surface
