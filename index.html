@@ -2240,7 +2240,7 @@ function iTpl(){
 const THUMB={};
 function iKits(){
   setTimeout(kitThumbs,30);
-  const kc=(k,i)=>`<button class="card${S.kit===i?' on':''}" data-a="kit" data-v="${i}"><img alt="${esc(k.n)} kit" data-th="${i}" src="${THUMB[i]||'data:image/gif;base64,R0lGODlhAQABAAAAACw='}"><b>${k.n}</b><small>${k.d}</small></button>`,grp=f=>KITS.map((k,i)=>f(k)?kc(k,i):'').join('');
+  const kc=(k,i)=>`<button class="card${S.kit===i?' on':''}" data-a="kit" data-v="${i}"><img alt="${esc(k.n)} kit" data-th="${i}" src="${THUMB[i]||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}"><b>${k.n}</b><small>${k.d}</small></button>`,grp=f=>KITS.map((k,i)=>f(k)?kc(k,i):'').join('');
   return insCard()+`<h3 class="kith">Through the eras</h3><p class="muted" style="margin-top:0">Jersey styles from the wool years to today, each built with FULU as the name. Click one to preview it: your design stays as it is until you choose.</p><div class="cards">${grp(k=>k.h)}</div><h3 class="kith">Fulu kits</h3><div class="cards">${grp(k=>!k.h)}</div>`;
 }
 let thumbBusy=0;
@@ -2685,7 +2685,7 @@ function insOpts(){const chip=(grp,v,lab,on)=>`<button type="button" class="iq${
    +row('Lettering',`<div class="iqrow">${INS_FCATS.map(([k,n,f])=>chip('font',k,`<span style="font-family:'${f}'">${tt(n)}</span>`,INSQ.font===k)).join('')}</div>`)
    +row('Name size',`<div class="iqrow">${INS_SIZES.map(([k,n])=>chip('size',k,tt(n),INSQ.size===k)).join('')}</div>`)
    +`</div>`}
-let GENC=(()=>{try{return localStorage.getItem('kitstudio-genc')==='1'}catch(_){return false}})();
+let GENC=(()=>{try{return localStorage.getItem('kitstudio-genc')!=='0'}catch(_){return true}})();
 function insHead(sub){return`<div class="ich"><span class="ici">${INSICON}</span><div><b>${tt('Design Generator')}</b>${GENC?'':`<small>${tt(sub)}</small>`}</div><button type="button" class="ictog" aria-expanded="${!GENC}" title="${tt(GENC?'Show the options':'Hide the options to see the examples')}">${GENC?'▾ '+tt('Options'):'▴ '+tt('Collapse')}</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('.ictog');if(!b)return;e.stopPropagation();GENC=!GENC;try{localStorage.setItem('kitstudio-genc',GENC?'1':'0')}catch(_){}rI()},true);
 function insCard0(){return`<div class="inscard">${insHead('Set your options, then create an idea. Try as many as you like.')}
