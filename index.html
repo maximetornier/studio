@@ -1842,7 +1842,19 @@ function bindNav(el,o){
 const vw=$('#views');
 vw.addEventListener('wheel',e=>{const c=e.target.closest('canvas[data-vw]'),el=c||e.target.closest('.pat');if(!el)return;
   if(!(e.ctrlKey||e.metaKey||S.solo||S.view==='pc'||S.view==='3d'||Math.abs(curZ(el)-1)>.001))return;
-  e.preventDefault();const dy=Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1)));zoomEl(el,Math.exp(-dy*(e.ctrlKey&&Math.abs(dy)<20?.012:.0028)),e.clientX,e.clientY)},{passive:false});
+  e.preventDefault();e.__fz=1;const dy=Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1)));zoomEl(el,Math.exp(-dy*(e.ctrlKey&&Math.abs(dy)<20?.012:.0028)),e.clientX,e.clientY)},{passive:false});
+/* A trackpad pinch on a laptop arrives as ctrl+wheel (Chrome, Edge, Firefox) or as gesture events (Safari).
+   It must never zoom the page itself (that slides the design area under the menus); over the design area it zooms the nearest drawing. */
+function pinchTarget(x,y,t){const own=t&&t.closest?(t.closest('canvas[data-vw]')||t.closest('.pat')):null;if(own)return own;
+  if(!t||!t.closest||!t.closest('#views'))return null;let best=null,bd=1e9;
+  vw.querySelectorAll('canvas[data-vw]').forEach(c=>{const r=c.getBoundingClientRect();if(!r.width||!r.height)return;const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=dx*dx+dy*dy;if(d<bd){bd=d;best=c}});return best}
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{capture:true,passive:false});
+document.addEventListener('wheel',e=>{if(!e.ctrlKey||e.__fz)return;const el=pinchTarget(e.clientX,e.clientY,e.target);if(!el)return;
+  const dy=Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1)));zoomEl(el,Math.exp(-dy*(Math.abs(dy)<20?.012:.0028)),e.clientX,e.clientY)},{passive:false});
+{let gs=1,gEl=null;const desk=!navigator.maxTouchPoints;
+  document.addEventListener('gesturestart',e=>{e.preventDefault();gs=1;gEl=desk?pinchTarget(e.clientX,e.clientY,e.target):null},{passive:false});
+  document.addEventListener('gesturechange',e=>{e.preventDefault();if(gEl&&e.scale>0){zoomEl(gEl,e.scale/gs,e.clientX,e.clientY);gs=e.scale}},{passive:false});
+  document.addEventListener('gestureend',e=>{e.preventDefault();gEl=null},{passive:false})}
 vw.addEventListener('click',e=>{
   const z=e.target.closest('[data-z]');if(z){const fig=figOf(z),el=fig.querySelector('canvas[data-vw]')||fig,r=el.getBoundingClientRect(),a=z.dataset.z;
     if(a==='solo'){S.solo=S.solo?null:el.dataset.vw;renderViews();return}
